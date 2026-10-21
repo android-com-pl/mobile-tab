@@ -24,11 +24,6 @@ php flarum cache:clear
 
 ## Extending
 
-> [!IMPORTANT]  
-> These instructions are for Flarum 2.0.
-> For Flarum 1.x documentation, please refer to:
-> [Flarum 1.x Guide](https://github.com/android-com-pl/mobile-tab/tree/1.x?tab=readme-ov-file#extending)
-
 You can add, modify, and delete items in the mobile tab using your own extension.
 Read: [https://docs.flarum.org/2.x/extend/extending-extensions](https://docs.flarum.org/2.x/extend/extending-extensions/)
 

@@ -60,14 +60,14 @@
                 "name": "fas fa-mobile-screen",
                 "backgroundColor": "#00dc51",
                 "color": "#15161E"
-            }
+            },
+            "optional-dependencies": [
+                "flarum/tags",
+                "flarum/messages",
+                "fof/byobu",
+                "ramon/chat"
+            ]
         },
-        "optional-dependencies": [
-            "flarum/tags",
-            "flarum/messages",
-            "fof/byobu",
-            "ramon/chat"
-        ],
         "flarum-cli": {
             "modules": {
                 "admin": false,

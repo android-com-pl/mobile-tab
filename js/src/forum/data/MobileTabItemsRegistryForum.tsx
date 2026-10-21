@@ -2,7 +2,6 @@ import MobileTabItemsRegistry from '../../common/MobileTabItemsRegistry';
 import ForumMobileTabSessionItem from '../components/ForumMobileTabSessionItem';
 import ForumNewDiscussionItem from '../components/ForumNewDiscussionItem';
 import ForumSearchTabItem from '../components/ForumSearchTabItem';
-// @ts-ignore - missing dist-typings in ramon/chat
 import ChatState from 'ext:ramon/chat/forum/state/chat';
 
 /**

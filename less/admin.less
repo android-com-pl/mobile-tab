@@ -14,15 +14,16 @@
   > .SettingsSection {
     --settings-section-body-max-width: none;
     min-width: 0;
-    border-top: 0;
-    padding: 0;
+    border: 1px solid var(--control-bg);
+    border-radius: var(--border-radius);
+    padding: 1rem;
   }
 }
 
 .MobileTabAvailableItems {
   flex: 2 1 280px;
   position: sticky;
-  top: var(--header-height);
+  top: calc(var(--header-height) + 1rem);
 
   &-list {
     list-style: none;

@@ -1,9 +1,9 @@
 import app from 'flarum/admin/app';
-import ExtensionPage, { ExtensionPageAttrs } from 'flarum/admin/components/ExtensionPage';
-import FormSection from 'flarum/admin/components/FormSection';
-import FormSectionGroup from 'flarum/admin/components/FormSectionGroup';
+import SettingsSection from 'flarum/admin/components/SettingsSection';
+import Component, { ComponentAttrs } from 'flarum/common/Component';
 import Button from 'flarum/common/components/Button';
-import Mithril, { Children, Vnode, VnodeDOM } from 'mithril';
+import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
+import { Children, Vnode, VnodeDOM } from 'mithril';
 import type Sortable from 'sortablejs';
 import type CustomTabItem from '../../common/models/CustomTabItem';
 import MobileTabItemsRegistryAdmin from '../data/MobileTabItemsRegistryAdmin';
@@ -11,9 +11,9 @@ import EditCustomTabItemModal from './EditCustomTabItemModal';
 import type MobileTabVariant from '../../common/models/MobileTabVariant';
 import MobileTabVariantSettings from './MobileTabVariantSettings';
 import MobileTabItem from './MobileTabItem';
-import ItemList from 'flarum/common/utils/ItemList';
 
-export default class MobileTabSettingsPage extends ExtensionPage {
+export default class MobileTabEditor extends Component {
+  private status: 'loading' | 'ready' | 'error' = 'loading';
   protected sortableAvailableItems!: Sortable;
   protected sortableVariants?: Sortable;
   /**
@@ -22,45 +22,48 @@ export default class MobileTabSettingsPage extends ExtensionPage {
    */
   protected forcedRefreshKey = 0;
 
-  oninit(vnode: Vnode<ExtensionPageAttrs, this>) {
+  oninit(vnode: Vnode<ComponentAttrs, this>) {
     super.oninit(vnode);
-
-    this.loading = true;
-
-    Promise.all([
-      app.store.find<MobileTabVariant>('mobile-tab-variants'), //
-      app.store.find<CustomTabItem>('custom-tab-items'),
-    ]).then(() => {
-      this.loading = false;
-      m.redraw();
-    });
+    void this.load();
   }
 
-  sections(vnode: Mithril.VnodeDOM<ExtensionPageAttrs, this>): ItemList<unknown> {
-    const items = super.sections(vnode);
-
-    items.add('items', this.items(), 30);
-
-    return items;
+  async load() {
+    this.status = 'loading';
+    try {
+      await Promise.all([app.store.find<MobileTabVariant[]>('mobile-tab-variants'), app.store.find<CustomTabItem[]>('custom-tab-items')]);
+      this.status = 'ready';
+    } catch {
+      this.status = 'error';
+    }
+    m.redraw();
   }
 
-  items() {
+  view() {
+    if (this.status === 'loading') return <LoadingIndicator />;
+    if (this.status === 'error') {
+      return (
+        <Button className="Button" onclick={() => this.load()}>
+          {app.translator.trans('acpl-mobile-tab.admin.retry_loading')}
+        </Button>
+      );
+    }
+
     return (
-      <div className="ExtensionPage-settings">
-        <div className="container" key={this.forcedRefreshKey}>
-          <FormSectionGroup>
-            {this.variantsContent()}
-            {this.availableItemsContent()}
-          </FormSectionGroup>
-        </div>
+      <div className="MobileTabEditor">
+        {this.variantsContent()}
+        {this.availableItemsContent()}
       </div>
     );
   }
 
   availableItemsContent(): Children {
     return (
-      <FormSection className="MobileTabAvailableItems" label={app.translator.trans('acpl-mobile-tab.admin.available_items')}>
-        <p className="helpText">{app.translator.trans('acpl-mobile-tab.admin.available_items_help')}</p>
+      <SettingsSection
+        key={`items-${this.forcedRefreshKey}`}
+        className="MobileTabAvailableItems"
+        label={app.translator.trans('acpl-mobile-tab.admin.available_items')}
+        description={app.translator.trans('acpl-mobile-tab.admin.available_items_help')}
+      >
         <ul
           className="MobileTabAvailableItems-list MobileTab-items"
           oncreate={this.createAvailableItemsSortable.bind(this)}
@@ -77,15 +80,18 @@ export default class MobileTabSettingsPage extends ExtensionPage {
         <Button className="Button" icon="fas fa-plus" onclick={() => app.modal.show(EditCustomTabItemModal)}>
           {app.translator.trans('acpl-mobile-tab.admin.create_new_item_button')}
         </Button>
-      </FormSection>
+      </SettingsSection>
     );
   }
 
   variantsContent(): Children {
     return (
-      <FormSection className="MobileTabVariants" label={app.translator.trans('acpl-mobile-tab.admin.variants.heading')}>
-        <p className="helpText">{app.translator.trans('acpl-mobile-tab.admin.variants.help')}</p>
-
+      <SettingsSection
+        key={`variants-${this.forcedRefreshKey}`}
+        className="MobileTabVariants"
+        label={app.translator.trans('acpl-mobile-tab.admin.variants.heading')}
+        description={app.translator.trans('acpl-mobile-tab.admin.variants.help')}
+      >
         <ul className="MobileTabVariants-list" oncreate={this.createVariantsSortable.bind(this)} onremove={() => this.sortableVariants?.destroy()}>
           {[...app.store.all<MobileTabVariant>('mobile-tab-variants')]
             .sort((a, b) => a.position() - b.position())
@@ -97,7 +103,7 @@ export default class MobileTabSettingsPage extends ExtensionPage {
         <Button className="Button MobileTabVariants-add" icon="fas fa-plus" onclick={this.createVariant.bind(this)}>
           {app.translator.trans('acpl-mobile-tab.admin.variants.create')}
         </Button>
-      </FormSection>
+      </SettingsSection>
     );
   }
 

@@ -26,6 +26,6 @@ export default class EditCustomTabItemModal extends FormModal<EditCustomTabItemM
         isNewTab: any;
     };
     onsubmit(e: SubmitEvent): void;
-    delete(): void;
+    delete(): Promise<void>;
 }
 export {};

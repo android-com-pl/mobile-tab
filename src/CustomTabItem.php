@@ -3,6 +3,7 @@
 namespace Acpl\MobileTab;
 
 use Flarum\Database\AbstractModel;
+use Illuminate\Database\Eloquent\Attributes\Table;
 
 /**
  * @property int $id
@@ -12,14 +13,16 @@ use Flarum\Database\AbstractModel;
  * @property bool $is_internal
  * @property bool $is_new_tab
  */
+#[Table('custom_mobile_tab_items')]
 class CustomTabItem extends AbstractModel
 {
-    protected $table = 'custom_mobile_tab_items';
-
-    protected $casts = [
-        'is_new_tab' => 'bool',
-        'is_internal' => 'bool',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'is_new_tab' => 'boolean',
+            'is_internal' => 'boolean',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+        ];
+    }
 }

@@ -3,7 +3,6 @@ import Button from 'flarum/common/components/Button';
 import FormGroup from 'flarum/common/components/FormGroup';
 import FormModal, { IFormModalAttrs } from 'flarum/common/components/FormModal';
 import Icon from 'flarum/common/components/Icon';
-import extractText from 'flarum/common/utils/extractText';
 import ItemList from 'flarum/common/utils/ItemList';
 import Stream from 'flarum/common/utils/Stream';
 import { Children, Vnode } from 'mithril';
@@ -73,6 +72,7 @@ export default class EditCustomTabItemModal extends FormModal<EditCustomTabItemM
       'label',
       <FormGroup
         type="text"
+        name="label"
         label={app.translator.trans('acpl-mobile-tab.admin.edit_item.label')}
         placeholder={app.translator.trans('acpl-mobile-tab.admin.edit_item.label_placeholder')}
         stream={this.label}
@@ -83,9 +83,9 @@ export default class EditCustomTabItemModal extends FormModal<EditCustomTabItemM
     items.add(
       'icon',
       <FormGroup
-        type="text"
+        type="icon"
+        name="icon"
         label={app.translator.trans('acpl-mobile-tab.admin.edit_item.icon')}
-        help={app.translator.trans('acpl-mobile-tab.admin.edit_item.icon_help', { a: <a href={app.refs.fontawesome} target="_blank" /> })}
         placeholder="fas fa-home"
         stream={this.icon}
         required
@@ -112,6 +112,7 @@ export default class EditCustomTabItemModal extends FormModal<EditCustomTabItemM
       'url',
       <FormGroup
         type={this.isInternal() ? 'text' : 'url'}
+        name="url"
         label={app.translator.trans(`acpl-mobile-tab.admin.edit_item.${this.isInternal() ? 'path' : 'url'}`)}
         help={app.translator.trans(`acpl-mobile-tab.admin.edit_item.url_help.${this.isInternal() ? 'internal' : 'external'}`, {
           baseUrl: <code>{app.forum.attribute('baseUrl')}</code>,
@@ -132,11 +133,11 @@ export default class EditCustomTabItemModal extends FormModal<EditCustomTabItemM
     items.add(
       'actions',
       <div className="Form-group Form-controls">
-        <Button type="submit" className="Button Button--primary">
+        <Button type="submit" className="Button Button--primary" disabled={this.loading} loading={this.loading}>
           {app.translator.trans('acpl-mobile-tab.admin.edit_item.submit_button')}
         </Button>
         {this.customTabItem.exists && (
-          <Button className="Button Button--danger EditCustomTabItemModal-delete" onclick={this.delete.bind(this)}>
+          <Button className="Button Button--danger EditCustomTabItemModal-delete" disabled={this.loading} onclick={this.delete.bind(this)}>
             {app.translator.trans('acpl-mobile-tab.admin.edit_item.delete_button')}
           </Button>
         )}
@@ -160,21 +161,25 @@ export default class EditCustomTabItemModal extends FormModal<EditCustomTabItemM
     e.preventDefault();
     this.loading = true;
 
-    this.customTabItem.save(this.submitData()).then(
+    this.customTabItem.save(this.submitData(), { errorHandler: this.onerror.bind(this) }).then(
       () => this.hide(),
-      () => (this.loading = false)
+      () => this.loaded()
     );
   }
 
-  delete() {
-    if (!confirm(extractText(app.translator.trans('acpl-mobile-tab.admin.edit_item.delete_item_confirmation')))) {
-      return;
-    }
+  async delete() {
+    const confirmed = await app.confirm({
+      message: app.translator.trans('acpl-mobile-tab.admin.edit_item.delete_item_confirmation'),
+      confirmText: app.translator.trans('acpl-mobile-tab.admin.edit_item.delete_button'),
+      danger: true,
+    });
+
+    if (!confirmed) return;
 
     this.loading = true;
-    this.customTabItem.delete().then(
+    await this.customTabItem.delete().then(
       () => this.hide(),
-      () => (this.loading = false)
+      () => this.loaded()
     );
   }
 }

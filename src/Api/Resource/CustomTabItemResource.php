@@ -35,8 +35,7 @@ class CustomTabItemResource extends Resource\AbstractDatabaseResource
             Endpoint\Show::make()
                 ->admin(),
             Endpoint\Index::make()
-                ->admin()
-                ->paginate(),
+                ->admin(),
         ];
     }
 
@@ -53,6 +52,7 @@ class CustomTabItemResource extends Resource\AbstractDatabaseResource
                 ->writable(),
             Schema\Str::make('icon')
                 ->requiredOnCreate()
+                ->rule('filled')
                 ->writable(),
             Schema\Boolean::make('isInternal')
                 ->writable(),

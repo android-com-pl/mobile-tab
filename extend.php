@@ -19,7 +19,10 @@ return [
 
     (new Extend\Frontend('forum'))
         ->js(__DIR__.'/js/dist/forum.js')
-        ->css(__DIR__.'/less/forum.less'),
+        ->css(__DIR__.'/less/forum.less')
+        ->content(function (Document $document) {
+            $document->meta['viewport'] = "{$document->meta['viewport']}, viewport-fit=cover";
+        }),
 
     new Extend\Locales(__DIR__.'/locale'),
 
@@ -28,11 +31,6 @@ return [
         ->serializeToForum('acplMobileTabHideOnScroll', MobileTabSettings::HIDE_ON_SCROLL, 'boolval')
         ->default(MobileTabSettings::SCROLL_THRESHOLD, 80)
         ->serializeToForum('acplMobileTabScrollThreshold', MobileTabSettings::SCROLL_THRESHOLD, 'intval'),
-
-    (new Extend\Frontend('forum'))
-        ->content(function (Document $document) {
-            $document->meta['viewport'] = "{$document->meta['viewport']}, viewport-fit=cover";
-        }),
 
     new Extend\ApiResource(CustomTabItemResource::class),
     new Extend\ApiResource(MobileTabVariantResource::class),

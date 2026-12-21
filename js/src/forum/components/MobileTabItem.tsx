@@ -7,7 +7,7 @@ export interface MobileTabItemAttrs extends IButtonAttrs {
   href: string;
   target?: string;
   external?: boolean;
-  counter?: () => number;
+  counter?: number | null;
 }
 
 export default class MobileTabItem extends Component<MobileTabItemAttrs> {

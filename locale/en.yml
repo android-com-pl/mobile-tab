@@ -3,6 +3,7 @@ acpl-mobile-tab:
     available_items: "Available items"
     available_items_help: "Drag items from this list into any variant to add them to the mobile tab."
     create_new_item_button: "Create item"
+    retry_loading: "Retry loading variants and items"
     edit_item:
       modal_title: "Edit item"
       help: "Need more than a link? See the <a>developer documentation</a> for custom items and behavior."
@@ -14,7 +15,6 @@ acpl-mobile-tab:
         internal: "The part of the address after {baseUrl}, starting with a slash."
         external: "The full address, including <code>https://</code>."
       icon: "Icon"
-      icon_help: "Enter the name of any <a>FontAwesome</a> icon class, including the <code>fas fa-</code> prefix."
       type:
         heading: "What this link does"
         internal:
@@ -39,6 +39,7 @@ acpl-mobile-tab:
       delete_confirmation: "Are you sure you want to delete this variant? This action cannot be undone."
       create: "Create variant"
     scroll_settings:
+      heading: "Scroll behavior"
       toggle_label: "Toggle visibility on scroll"
       threshold_label: "Scroll threshold (px)"
       threshold_help: "Distance to scroll from the current position to toggle visibility."

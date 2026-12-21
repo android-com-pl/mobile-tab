@@ -21,6 +21,8 @@ export default class MobileTabVariantSettings extends Component<MobileTabVariant
 
   view(vnode: Mithril.Vnode<MobileTabVariantSettingsAttrs, this>): Mithril.Children {
     const { variant, index } = this.attrs;
+    const reorderLabel = app.translator.trans('acpl-mobile-tab.admin.variants.reorder');
+    const deleteLabel = app.translator.trans('acpl-mobile-tab.admin.variants.delete');
     const items = this.enabledItems();
 
     return (
@@ -29,12 +31,13 @@ export default class MobileTabVariantSettings extends Component<MobileTabVariant
           <Button
             className="Button Button--icon Button--text MobileTabVariant-handle"
             icon="fas fa-grip-vertical"
-            title={app.translator.trans('acpl-mobile-tab.admin.variants.reorder')}
+            title={reorderLabel}
+            aria-label={reorderLabel}
           />
 
           <span className="MobileTabVariant-number">
             {app.translator.trans('acpl-mobile-tab.admin.variants.number', {
-              number: this.attrs.index + 1,
+              number: index + 1,
             })}
           </span>
 
@@ -52,7 +55,8 @@ export default class MobileTabVariantSettings extends Component<MobileTabVariant
           <Button
             className="Button Button--icon Button--text MobileTabVariant-delete"
             icon="fas fa-trash"
-            title={app.translator.trans('acpl-mobile-tab.admin.variants.delete')}
+            title={deleteLabel}
+            aria-label={deleteLabel}
             onclick={this.deleteVariant.bind(this)}
           />
         </div>
@@ -149,9 +153,13 @@ export default class MobileTabVariantSettings extends Component<MobileTabVariant
   }
 
   async deleteVariant() {
-    if (!confirm(extractText(app.translator.trans('acpl-mobile-tab.admin.variants.delete_confirmation')))) {
-      return;
-    }
+    const confirmed = await app.confirm({
+      message: app.translator.trans('acpl-mobile-tab.admin.variants.delete_confirmation'),
+      confirmText: app.translator.trans('acpl-mobile-tab.admin.variants.delete'),
+      danger: true,
+    });
+
+    if (!confirmed) return;
 
     await this.attrs.variant.delete();
     m.redraw();

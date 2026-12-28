@@ -64,6 +64,7 @@ export default class MobileTabItemsRegistry {
         href: () => app.route('messages'),
         label: app.translator.trans('acpl-mobile-tab.lib.item.messages'),
         canView: !!app.session.user,
+        counter: () => app.session.user!.attribute<number>('unreadDialogCount'),
         source: 'core',
       });
     }
